@@ -1,0 +1,25 @@
+{
+  "name": "云途智行 · CloudTrip AI",
+  "short_name": "云途智行",
+  "description": "多语言复古手绘舆图、实时天气与客流预测、多城预算规划、四模块搭子/吃住/向导直连、AI样图修图手机App",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3e8d2",
+  "theme_color": "#2f6f5e",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "store-assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "store-assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

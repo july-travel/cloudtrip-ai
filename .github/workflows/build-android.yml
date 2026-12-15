@@ -1,0 +1,115 @@
+name: Build Android APK (CloudTrip AI)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: '版本号标签（可选，如 v1.0.0；填写后会同步发布到 GitHub Releases 生成公开下载直链）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Required by Capacitor 6 / Android Gradle 8)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle clean web assets into ./www
+        run: npm run build:web
+
+      - name: Generate Android native project (Capacitor)
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply App Launcher Icon (512x512 -> mipmap)
+        run: |
+          if [ -f "store-assets/icon-512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp store-assets/icon-512.png "$dir/ic_launcher.png"
+                cp store-assets/icon-512.png "$dir/ic_launcher_round.png"
+                cp store-assets/icon-512.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+
+      - name: Build Debug APK (Ready to install directly on any Android phone)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename Debug APK
+        run: |
+          mkdir -p release-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/CloudTrip-AI-Android.apk
+
+      - name: Build Signed Release APK & AAB (Optional — runs when Keystore Secrets are configured)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.keystore
+            ./gradlew assembleRelease bundleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file=release.keystore \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../release-output/CloudTrip-AI-Release.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../release-output/CloudTrip-AI-GooglePlay.aab
+          else
+            echo "No release keystore secrets configured; skipping signed Release build (Debug APK is ready)."
+          fi
+
+      - name: Upload APK Artifacts (Downloadable from Actions tab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudTrip-AI-Android-APK
+          path: release-output/*
+          retention-days: 90
+
+      - name: Publish to GitHub Releases (Creates public direct APK download link on tags or manual version)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_version != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_version || github.ref_name }}
+          name: "云途智行 CloudTrip AI ${{ github.event.inputs.release_version || github.ref_name }}"
+          body: |
+            ## 云途智行 · CloudTrip AI 安卓安装包
+            - 支持真实街道/卫星/复古手绘三图层地图与高德/百度精准坐标导航
+            - 支持 14 国多语言、5 套独立视觉主题、全国 34 省 373 城 + 全球出发地
+            - 含可编辑多城预算行程、搭子/顺风车招募广场、四模块聊天与 AI 样图修图
+
+            > 安装提示：直接下载下方 `CloudTrip-AI-Android.apk` 到安卓手机点击安装（如提示未知来源，允许安装即可）。
+          files: release-output/*

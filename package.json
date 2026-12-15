@@ -1,0 +1,25 @@
+{
+  "name": "cloudtrip-ai-mobile",
+  "version": "1.0.0",
+  "description": "云途智行 CloudTrip AI — Android & iOS 跨端旅游规划 App",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.js",
+    "sync:mobile": "npm run build:web && npx cap sync",
+    "android:add": "npm run build:web && npx cap add android",
+    "android:open": "npx cap open android",
+    "ios:add": "npm run build:web && npx cap add ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/camera": "^6.0.0",
+    "@capacitor/geolocation": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/ios": "^6.1.0"
+  }
+}

@@ -1,0 +1,28 @@
+# Netlify One-Click Deploy Configuration (CloudTrip AI)
+# Drag D:\AntigravityProjects\cloudtrip-ai into https://app.netlify.com/drop
+# OR connect your GitHub repo on Netlify.
+
+[build]
+  publish = "."
+  command = ""
+
+[[redirects]]
+  from = "/promo"
+  to = "/website/"
+  status = 301
+
+[[redirects]]
+  from = "/app"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

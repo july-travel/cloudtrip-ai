@@ -1,0 +1,20 @@
+# Dependencies & build outputs
+node_modules/
+www/
+_site/
+release-output/
+
+# Generated native projects (built cleanly in GitHub Actions)
+android/
+ios/
+
+# Signing keys & local secrets (NEVER commit!)
+*.keystore
+*.jks
+.env
+.env.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

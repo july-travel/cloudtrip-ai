@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f6f5e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="云途智行" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>云途智行 · CloudTrip AI 复古手绘旅游规划 App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mobile-app-mode" data-active-tab="overview" data-theme="vintage">
+  <!-- Desktop Preview & Theme Bar -->
+  <div class="device-mode-bar" aria-label="视图与主题切换">
+    <div class="device-mode-info">
+      <span class="pill pill-green" data-i18n="topBadge">📱 安卓 / iOS 商业化就绪</span>
+      <span data-i18n="topNote">支持多国语言、5 套主题皮肤与合规入驻</span>
+    </div>
+    <div class="device-mode-btns">
+      <button id="topOpenSettingsBtn" class="btn btn-outline btn-sm open-settings-trigger">⚙️ 设置</button>
+      <button id="modeMobileBtn" class="btn btn-primary btn-sm" data-i18n="btnMobile">📱 手机 App</button>
+      <button id="modeDesktopBtn" class="btn btn-outline btn-sm" data-i18n="btnDesktop">🖥️ 宽屏</button>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="appFrame" class="app-frame">
+    <!-- Native Status Bar -->
+    <div class="mobile-status-bar">
+      <span id="statusBarClock" style="font-weight:700;">13:15</span>
+      <div class="dynamic-island"></div>
+      <span style="font-size:11px;font-weight:700;">5G · 100% 🔋</span>
+    </div>
+
+    <!-- Scrollable App Viewport -->
+    <div id="appScrollViewport" class="app-scroll-viewport">
+      <!-- Slim Subpage Header (Only on non-Home tabs) -->
+      <div id="subpageHeader" class="subpage-header">
+        <div class="subpage-header-inner">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <button id="subpageBackHomeBtn" class="btn btn-outline btn-sm" style="padding:4px 7px;" data-i18n="backHome">← 首页</button>
+            <strong id="subpageTitle" style="font-family:var(--heading-font);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🗺️ 复古手绘舆图</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button class="btn btn-outline btn-sm open-settings-trigger" title="设置 / Settings" style="padding:4px 7px;">⚙️</button>
+            <label class="subpage-city-pill" title="切换目的地">
+              <span>📍</span>
+              <select id="subpageCitySelect"></select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME-ONLY Top Header -->
+      <header class="topbar home-only-block">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-logo">云</div>
+            <div>
+              <div class="brand-title" data-i18n="brandTitle">云途智行</div>
+              <div class="brand-sub" data-i18n="brandSub">复古手绘舆图 · 智能旅行手记</div>
+            </div>
+          </div>
+
+          <div class="search-controls">
+            <div class="search-box">
+              <span>🔍</span>
+              <input id="destSearchInput" type="text" placeholder="输入任意目的地（丽江、稻城、重庆...）" />
+              <button id="destSearchBtn" class="btn btn-primary btn-sm" data-i18n="btnAnalyze">分析</button>
+            </div>
+
+            <div class="ctrl-row">
+              <button type="button" id="originPickerBtn" class="ctrl-field ctrl-date-btn" title="选择国内34省或全球出发城市">
+                <span data-i18n="lblOrigin">出发</span>
+                <span id="originDisplay" style="font-weight:700;color:var(--text);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">成都</span>
+                <span style="font-size:10px;opacity:0.7;">▾</span>
+              </button>
+
+              <button type="button" id="tripDateBtn" class="ctrl-field ctrl-date-btn" title="点击打开日历选择出发日期">
+                <span>📅</span>
+                <span id="tripDateDisplay" style="font-weight:700;color:var(--text);">2026-12-19</span>
+                <span style="font-size:10px;opacity:0.7;">▾</span>
+              </button>
+
+              <label class="ctrl-field" title="行程天数">
+                <span data-i18n="lblDays">天数</span>
+                <select id="tripDaysSelect"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="openSettingsBtn" class="btn btn-outline btn-sm open-settings-trigger" title="系统设置 / Settings" style="padding:5px 8px;">⚙️</button>
+            <button id="openTripPlanBtn" class="btn btn-outline btn-sm" style="padding:5px 8px;">
+              🗺️ <span id="tripCountBadge" class="badge-count">2</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Dedicated Chat Modules Strip -->
+        <div class="chat-modules-strip" role="navigation" aria-label="四大在线联系聊天模块">
+          <button class="chat-mod-chip" data-chat-module="buddy">
+            <span class="chat-mod-ico">🤝</span>
+            <span class="chat-mod-lbl" data-i18n="modBuddy">找搭子</span>
+            <span id="badgeModBuddy" class="chat-mod-badge">3</span>
+          </button>
+          <button class="chat-mod-chip" data-chat-module="stay">
+            <span class="chat-mod-ico">🏨</span>
+            <span class="chat-mod-lbl" data-i18n="modStay">住宿</span>
+            <span id="badgeModStay" class="chat-mod-badge">2</span>
+          </button>
+          <button class="chat-mod-chip" data-chat-module="food">
+            <span class="chat-mod-ico">🍜</span>
+            <span class="chat-mod-lbl" data-i18n="modFood">美食</span>
+            <span id="badgeModFood" class="chat-mod-badge">3</span>
+          </button>
+          <button class="chat-mod-chip" data-chat-module="guide">
+            <span class="chat-mod-ico">🧭</span>
+            <span class="chat-mod-lbl" data-i18n="modGuide">当地向导</span>
+            <span id="badgeModGuide" class="chat-mod-badge">2</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- HOME-ONLY Quick City Chips & Budget Classifier -->
+      <div class="quick-bar home-only-block">
+        <div id="quickCityChips" class="city-chips"></div>
+        <div class="budget-pill-group" role="group" aria-label="预算档位">
+          <button class="budget-pill" data-budget="economy" data-i18n="budgetEco">💰 穷游 (&lt;¥800)</button>
+          <button class="budget-pill active" data-budget="comfort" data-i18n="budgetCom">✨ 舒适 (¥800-2000)</button>
+          <button class="budget-pill" data-budget="luxury" data-i18n="budgetLux">👑 轻奢 (&gt;¥2000)</button>
+        </div>
+      </div>
+
+      <!-- Main Workspace -->
+      <main class="container">
+        <!-- HOME-ONLY Hero Banner -->
+        <section id="heroSection" class="hero-card home-only-block"></section>
+
+        <!-- Desktop Tabs -->
+        <nav class="nav-tabs desktop-tabs" aria-label="功能模块切换">
+          <button class="nav-tab active" data-tab="overview" data-i18n="tabHome">🌤️ 首页概览</button>
+          <button class="nav-tab" data-tab="map3d" data-i18n="tabMap">🗺️ 复古手绘舆图</button>
+          <button class="nav-tab" data-tab="planner" data-i18n="tabPlan">🚄 多城行程 &amp; 预算</button>
+          <button class="nav-tab" data-tab="social" data-i18n="tabSocial">💬 搭子/吃住/向导</button>
+          <button class="nav-tab" data-tab="community" data-i18n="tabComm">📸 实拍 &amp; 避雷</button>
+          <button class="nav-tab" data-tab="retouch" data-i18n="tabRetouch">🎨 AI 样图修图</button>
+        </nav>
+
+        <!-- TAB 1: Home Overview -->
+        <section id="tab-overview" class="tab-panel active">
+          <div id="crowdAlertMount"></div>
+          <div class="grid-2">
+            <div class="card" id="weatherCard"></div>
+            <div class="card" id="crowdCard"></div>
+          </div>
+          <div class="grid-2 section-gap">
+            <div class="card" id="dangerCard"></div>
+            <div class="card" id="gearCard"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Detailed Vintage Illustrated Map & Postcard Sheet -->
+        <section id="tab-map3d" class="tab-panel">
+          <div class="map-layout">
+            <div>
+              <div class="map-stage-wrap">
+                <canvas id="map3dCanvas"></canvas>
+
+                <div class="map-toolbar-top">
+                  <div class="map-filter-pills" id="mapFilterPills">
+                    <button class="map-filter-btn active" data-filter="all" data-i18n="mapAll">全部</button>
+                    <button class="map-filter-btn" data-filter="stay" data-i18n="mapStay">🏨 住宿</button>
+                    <button class="map-filter-btn" data-filter="food" data-i18n="mapFood">🍜 美食</button>
+                    <button class="map-filter-btn" data-filter="gear" data-i18n="mapGear">🎒 装备</button>
+                    <button class="map-filter-btn" data-filter="photo" data-i18n="mapPhoto">📸 机位</button>
+                    <button class="map-filter-btn" data-filter="facility" data-i18n="mapFacility">🏥 设施</button>
+                  </div>
+                  <button id="toggleRouteModeBtn" class="btn btn-primary btn-sm" data-i18n="btnAvoidJam">⚡ 切避堵线</button>
+                </div>
+
+                <div class="map-layer-switcher" id="mapLayerSwitcher" aria-label="地图图层切换">
+                  <button type="button" class="map-layer-btn active" data-layer="real">🌍 真实</button>
+                  <button type="button" class="map-layer-btn" data-layer="satellite">🛰️ 卫星</button>
+                  <button type="button" class="map-layer-btn" data-layer="vintage">📜 手绘</button>
+                </div>
+
+                <div class="map-cam-controls" aria-label="地图缩放控制">
+                  <button class="cam-btn" id="camZoomIn" title="放大">＋</button>
+                  <button class="cam-btn" id="camZoomOut" title="缩小">－</button>
+                  <button class="cam-btn" id="camReset" title="回到中心">◎</button>
+                </div>
+
+                <div class="map-legend">
+                  <span style="color:var(--primary);font-weight:700;" data-i18n="legendSmooth">● 畅通</span>
+                  <span style="color:var(--amber);font-weight:700;" data-i18n="legendSlow">● 缓行</span>
+                  <span style="color:var(--danger);font-weight:700;" data-i18n="legendJam">● 拥堵</span>
+                  <span data-i18n="legendTip">点击图钉看复古明信片</span>
+                </div>
+              </div>
+
+              <!-- Vintage Postcard Detail Drawer -->
+              <div id="mapPostcardSheet" class="postcard-sheet"></div>
+
+              <div class="card section-gap" id="routeDetailCard"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:13px;">
+              <div class="card" id="hubPickerCard"></div>
+              <div class="card" id="merchantSidebarCard"></div>
+              <div class="card" id="photoSpotsCard"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Multi-Destination & Budget Transport -->
+        <section id="tab-planner" class="tab-panel">
+          <div class="grid-2">
+            <div class="card" id="multiDestCard"></div>
+            <div class="card" id="transportBudgetCard"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 4-Module Communication Hub & Safety Center -->
+        <section id="tab-social" class="tab-panel">
+          <div id="buddySafetyMount"></div>
+          <div class="card" id="chatHubLauncherCard"></div>
+          <div class="card section-gap" id="buddiesCard"></div>
+          <div class="grid-2 section-gap">
+            <div class="card" id="guidesCard"></div>
+            <div class="card" id="merchantContactCard"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Real-Shot Photos, Reviews & Safe-Harbor Reporting -->
+        <section id="tab-community" class="tab-panel">
+          <div class="card" id="galleryCard"></div>
+          <div class="grid-2 section-gap">
+            <div class="card" id="reviewsListCard"></div>
+            <div class="card" id="reviewComposerCard"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: AI Photo Retouching Studio -->
+        <section id="tab-retouch" class="tab-panel">
+          <div class="retouch-layout">
+            <div class="retouch-stage">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:14.5px;font-weight:800;" data-i18n="retouchTitle">🎨 AI 样图追色工作室 · 智能调色引擎</div>
+                  <div id="retouchRefStatus" style="font-size:11.5px;color:#94a3b8;margin-top:2px;" data-i18n="retouchSub">
+                    左右拖动对比修图前后 · 支持上传照片与参考样图
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <label class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#475569;cursor:pointer;">
+                    <span data-i18n="btnUploadPhoto">📤 上传照片</span>
+                    <input id="retouchSrcUpload" type="file" accept="image/*" hidden />
+                  </label>
+                  <button id="retouchUseRawSample" class="btn btn-outline btn-sm" style="background:#1e293b;color:#e2e8f0;border-color:#475569;" data-i18n="btnRawSample">
+                    🏔️ 阴天原图
+                  </button>
+                  <button id="retouchResetBtn" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fca5a5;border-color:#7f1d1d;" data-i18n="btnReset">
+                    ↺ 重置
+                  </button>
+                </div>
+              </div>
+
+              <canvas id="retouchMainCanvas"></canvas>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <canvas id="retouchHistCanvas" width="150" height="44" style="border-radius:8px;border:1px solid #334155;"></canvas>
+                  <div style="font-size:11px;color:#94a3b8;"><span data-i18n="histLabel">RGB 实时直方图</span><br /><span data-i18n="histSub">感知色彩矩阵</span></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="retouchDownloadBtn" class="btn btn-primary btn-sm" data-i18n="btnSave">⬇️ 保存成片</button>
+                  <button id="retouchPublishBtn" class="btn btn-accent btn-sm" data-i18n="btnPublish">🚀 发到实拍区</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title" data-i18n="retouchPresetTitle">✨ 样图一键修图</div>
+                <label class="btn btn-accent btn-sm" style="cursor:pointer;">
+                  <span data-i18n="btnUploadRef">📎 上传参考样图</span>
+                  <input id="retouchRefUpload" type="file" accept="image/*" hidden />
+                </label>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;background:var(--surface-soft);border:1px dashed var(--border-strong);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
+                <img id="retouchRefPreview" alt="当前参考样图" style="width:62px;height:40px;object-fit:cover;border-radius:6px;display:none;" />
+                <div style="font-size:11.5px;color:var(--text-secondary);" data-i18n="retouchRefHint">
+                  点击下方风格样图或上传自定义参考图，一键提取光影与色彩套用到照片。
+                </div>
+              </div>
+
+              <div id="retouchPresetGrid" class="preset-grid"></div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+              <div style="font-size:13px;font-weight:800;margin-bottom:8px;" data-i18n="retouchSlidersTitle">🎛️ 光影与人像精修</div>
+              <div id="retouchSliders"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Native Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" aria-label="手机底部主导航">
+      <button class="bottom-nav-item active" data-tab="overview">
+        <span class="bnav-ico">🌤️</span>
+        <span data-i18n="navHome">首页</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="map3d">
+        <span class="bnav-ico">🗺️</span>
+        <span data-i18n="navMap">地图</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="planner">
+        <span class="bnav-ico">🚄</span>
+        <span data-i18n="navPlan">行程</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="social">
+        <span class="bnav-ico">💬</span>
+        <span data-i18n="navSocial">联系</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="community">
+        <span class="bnav-ico">📸</span>
+        <span data-i18n="navComm">实拍</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="retouch">
+        <span class="bnav-ico">🎨</span>
+        <span data-i18n="navRetouch">修图</span>
+      </button>
+    </nav>
+
+    <!-- 4-Module IM Chat Drawer -->
+    <div id="chatBackdrop" class="chat-backdrop"></div>
+    <aside id="chatDrawer" class="chat-drawer" aria-label="分模块在线聊天界面">
+      <div class="chat-header">
+        <div>
+          <div id="chatPeerName" style="font-size:14.5px;font-weight:800;">在线消息</div>
+          <div id="chatPeerMeta" style="font-size:11px;color:var(--text-muted);">请选择联系人开始沟通</div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button id="chatSafetyBtn" class="btn btn-outline btn-sm" title="出行安全与举报">🛡️</button>
+          <button id="closeChatBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+      </div>
+
+      <div id="chatModuleTabs" class="chat-module-tabs" role="tablist">
+        <button class="chat-mod-tab active" data-chat-mod="buddy">🤝 <span data-i18n="modBuddy">找搭子</span></button>
+        <button class="chat-mod-tab" data-chat-mod="stay">🏨 <span data-i18n="modStay">住宿</span></button>
+        <button class="chat-mod-tab" data-chat-mod="food">🍜 <span data-i18n="modFood">美食</span></button>
+        <button class="chat-mod-tab" data-chat-mod="guide">🧭 <span data-i18n="modGuide">当地向导</span></button>
+      </div>
+
+      <div id="chatContactsBar" class="chat-contacts"></div>
+      <div id="chatMessagesBox" class="chat-messages"></div>
+      <div id="chatQuickPrompts" class="chat-quick-prompts"></div>
+
+      <div class="chat-input-bar">
+        <input id="chatTextInput" type="text" placeholder="输入消息，按 Enter 发送..." />
+        <button id="chatSendBtn" class="btn btn-primary btn-sm" data-i18n="btnSend">发送</button>
+      </div>
+    </aside>
+
+    <!-- Universal Modal Backdrop -->
+    <div id="appModalBackdrop" class="modal-backdrop">
+      <div id="appModalContent" class="app-modal"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-extra.js"></script>
+  <script src="js/china-cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/map-enrich.js"></script>
+  <script src="js/api-service.js"></script>
+  <script src="js/map3d.js"></script>
+  <script src="js/retouch.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

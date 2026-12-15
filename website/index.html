@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>云途智行 · CloudTrip AI — 一卷复古舆图，装下你的山海远行</title>
+  <meta name="description" content="云途智行（CloudTrip AI）是一款集复古手绘舆图、实时天气与客流错峰预警、全国34省与全球出发预算规划、四大模块直连聊天及AI样图修图于一体的跨端旅游规划App。" />
+  <style>
+    :root,
+    body[data-promo-theme="vintage"] {
+      --bg: #f3e8d2;
+      --surface: #fcf7ec;
+      --surface-soft: #f6ecd7;
+      --border: #dccaa7;
+      --border-strong: #c2a77d;
+      --text: #362314;
+      --text-sec: #614731;
+      --text-mut: #84684d;
+      --primary: #2f6f5e;
+      --primary-dark: #205043;
+      --primary-soft: #e2efe9;
+      --accent: #b85231;
+      --accent-soft: #faeae3;
+      --hero-bg: radial-gradient(circle at 18% 20%, #fbf4e4 0%, #f1e3c6 55%, #e5d2ae 100%);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Microsoft YaHei", serif;
+    }
+
+    body[data-promo-theme="ink"] {
+      --bg: #ecf2ee; --surface: #fafcfa; --surface-soft: #eef5f0; --border: #cfe0d6; --border-strong: #a7c2b4;
+      --text: #19332f; --text-sec: #3e5f59; --text-mut: #5c7d76; --primary: #2b6e5b; --primary-dark: #1c4f40;
+      --primary-soft: #dff0e9; --accent: #a63446; --accent-soft: #fae7ea;
+      --hero-bg: radial-gradient(circle at 18% 20%, #f6fbf8 0%, #e5f0ea 55%, #d6e4dc 100%);
+    }
+
+    body[data-promo-theme="island"] {
+      --bg: #f1f7fc; --surface: #ffffff; --surface-soft: #f4fafe; --border: #d9e9f5; --border-strong: #b6d3ea;
+      --text: #0f2942; --text-sec: #3e5c77; --text-mut: #62809c; --primary: #0f9d7a; --primary-dark: #0a785d;
+      --primary-soft: #e2f7f1; --accent: #1b74a8; --accent-soft: #e6f3fb;
+      --hero-bg: radial-gradient(circle at 18% 20%, #ffffff 0%, #e6f4fd 55%, #d7eaf7 100%);
+    }
+
+    body[data-promo-theme="night"] {
+      --bg: #0c1422; --surface: #152033; --surface-soft: #1b2940; --border: #283a57; --border-strong: #3e577d;
+      --text: #f3ecd8; --text-sec: #c5d1e3; --text-mut: #8fa4c4; --primary: #27b396; --primary-dark: #1d947b;
+      --primary-soft: rgba(39,179,150,0.18); --accent: #dfb462; --accent-soft: rgba(223,180,98,0.18);
+      --hero-bg: radial-gradient(circle at 18% 20%, #182742 0%, #0f192b 60%, #09101d 100%);
+    }
+
+    body[data-promo-theme="cream"] {
+      --bg: #f8f0e6; --surface: #fffdf9; --surface-soft: #faf2e8; --border: #e8d6c3; --border-strong: #d3b69b;
+      --text: #472f26; --text-sec: #755246; --text-mut: #967265; --primary: #638557; --primary-dark: #4b6941;
+      --primary-soft: #e9f2e5; --accent: #c56767; --accent-soft: #fcebeb;
+      --hero-bg: radial-gradient(circle at 18% 20%, #fffdf9 0%, #f6eadc 58%, #ebd8c5 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Subtle vintage map grid overlay */
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(130, 100, 66, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(130, 100, 66, 0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(252, 247, 236, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    body[data-promo-theme="night"] .nav { background: rgba(15, 25, 43, 0.88); }
+    .nav-inner {
+      max-width: 1220px; margin: 0 auto; padding: 13px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border-strong); flex-shrink: 0;
+    }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-name { font-family: var(--serif); font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
+    .brand-tag { font-size: 11px; color: var(--text-mut); }
+
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 600; color: var(--text-sec); }
+    .nav-links a:hover { color: var(--primary); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 11px; font-size: 14px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; box-shadow: 0 8px 20px rgba(47, 111, 94, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    body[data-promo-theme="night"] .btn-accent { color: #0c1422; }
+
+    /* Hero */
+    .hero {
+      background: var(--hero-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 58px 0 68px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .ribbon {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      font-size: 12.5px; font-weight: 700; color: var(--primary);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin-bottom: 16px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      background: linear-gradient(transparent 68%, var(--accent-soft) 68%);
+      padding: 0 4px;
+    }
+    .hero-desc {
+      font-size: 16px; color: var(--text-sec); max-width: 560px; margin-bottom: 26px;
+    }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      padding-top: 20px; border-top: 1px dashed var(--border-strong);
+    }
+    .stat-box strong {
+      display: block; font-family: var(--serif); font-size: 22px; color: var(--primary);
+    }
+    .stat-box span { font-size: 12px; color: var(--text-mut); }
+
+    /* Live Phone Mockup Frame */
+    .phone-stage { display: flex; justify-content: center; position: relative; }
+    .phone-bezel {
+      width: 340px; height: 650px;
+      background: #1a1510; border-radius: 42px; padding: 11px;
+      box-shadow: 0 32px 68px rgba(48, 32, 16, 0.28), 0 0 0 2px rgba(210, 185, 145, 0.35);
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+    }
+    .phone-screen {
+      flex: 1; border-radius: 32px; overflow: hidden; background: var(--surface);
+      display: flex; flex-direction: column; position: relative;
+    }
+    .phone-screen iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+    .phone-badge {
+      position: absolute; bottom: -14px; right: 10px;
+      background: var(--surface); border: 1.5px solid var(--accent);
+      color: var(--accent); font-family: var(--serif);
+      padding: 6px 13px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+      transform: rotate(-2deg);
+    }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 42px; }
+    .sec-kicker {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif); font-size: clamp(26px, 3vw, 36px); font-weight: 800; margin-bottom: 10px;
+    }
+    .sec-head p { font-size: 15px; color: var(--text-sec); }
+
+    /* Bento Features */
+    .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(72, 48, 24, 0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .section-alt .feat-card { background: var(--surface-soft); }
+    .feat-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .feat-ico {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 22px; margin-bottom: 14px;
+    }
+    .feat-card h3 { font-family: var(--serif); font-size: 18px; margin-bottom: 8px; }
+    .feat-card p { font-size: 13.5px; color: var(--text-sec); }
+    .feat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      background: var(--bg); color: var(--text-sec); border: 1px solid var(--border);
+    }
+
+    /* Interactive Theme Showcase */
+    .theme-bar {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 15px; border-radius: 99px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .theme-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.18); }
+
+    /* Photo Showcase */
+    .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .photo-tile {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--surface); box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+    .photo-tile img { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .photo-cap { padding: 12px 14px; }
+    .photo-cap strong { font-size: 14px; display: block; }
+    .photo-cap span { font-size: 12px; color: var(--text-mut); }
+
+    /* Compliance & Trust */
+    .trust-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .trust-card {
+      padding: 22px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .trust-num {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+      font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    /* Download CTA Banner */
+    .cta-box {
+      border-radius: 24px; padding: 48px 32px; text-align: center;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fdf8ee; border: 2px solid rgba(255, 245, 220, 0.25);
+      box-shadow: 0 22px 46px rgba(32, 80, 67, 0.26);
+    }
+    .cta-box h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); margin-bottom: 10px; }
+    .cta-box p { font-size: 15px; opacity: 0.9; max-width: 620px; margin: 0 auto 24px; }
+    .cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Footer */
+    footer {
+      padding: 36px 0; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-mut);
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a:hover { color: var(--primary); }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .bento, .photo-grid { grid-template-columns: repeat(2, 1fr); }
+      .trust-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .bento, .photo-grid, .stats-row { grid-template-columns: 1fr 1fr; }
+      .bento, .photo-grid { grid-template-columns: 1fr; }
+      .phone-bezel { width: 310px; height: 590px; }
+    }
+  </style>
+</head>
+<body data-promo-theme="vintage" class="grid-bg">
+  <!-- Sticky Navigation -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon"><img src="../store-assets/icon-192.png" alt="云途智行图标" /></div>
+        <div>
+          <div class="brand-name">云途智行 · CloudTrip AI</div>
+          <div class="brand-tag" data-pt="brandTag">复古手绘舆图 · 智能旅游规划 App</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="官网导航">
+        <a href="#features" data-pt="navFeat">核心亮点</a>
+        <a href="#themes" data-pt="navTheme">五套美学主题</a>
+        <a href="#gallery" data-pt="navGallery">实拍与修图</a>
+        <a href="#compliance" data-pt="navComp">商业合规与入驻</a>
+        <a href="#download" data-pt="navDown">多端下载</a>
+      </nav>
+
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="promoLangSelect" aria-label="选择官网语言 / Choose Language" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">
+          <option value="zh-CN">🇨🇳 简体中文</option>
+          <option value="zh-TW">🇭🇰 繁體中文</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+        <a href="../index.html" class="btn btn-primary" data-pt="navTry">🚀 在线体验 App</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero grid-bg">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="ribbon" data-pt="heroRibbon">📜 Android · iOS 跨端应用 · 支持 14 国语言 &amp; 全国 34 省 373 城全覆盖</div>
+        <h1 id="promoHeroH1">一卷<em>复古舆图</em>，<br/>装下你的山海远行</h1>
+        <p class="hero-desc" data-pt="heroDesc">
+          告别攻略碎片化与旺季人挤人。云途智行将实时天气与票务客流错峰预测、四级路网复古手绘地图、全球/全国 34 省多预算出行精算、四大独立直连聊天与 AI 样图一键追色修图融于一掌之间。
+        </p>
+        <div class="hero-cta">
+          <a href="../index.html" class="btn btn-primary" style="padding:12px 24px;font-size:15px;" data-pt="ctaTry">🧭 立即在线试玩 App</a>
+          <a href="#download" class="btn btn-outline" style="padding:12px 20px;font-size:15px;" data-pt="ctaDown">📱 获取安卓 / iOS 客户端</a>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><strong data-pt="st1v">34省 373城</strong><span data-pt="st1l">国内按省全覆盖 + 全球枢纽</span></div>
+          <div class="stat-box"><strong data-pt="st2v">5 套皮肤</strong><span data-pt="st2l">复古羊皮 / 水墨 / 暗夜星图</span></div>
+          <div class="stat-box"><strong data-pt="st3v">14 国语言</strong><span data-pt="st3l">中/英/日/韩/法/西/德/俄/泰/越/阿等</span></div>
+          <div class="stat-box"><strong data-pt="st4v">4 大直连</strong><span data-pt="st4l">搭子 / 住宿 / 美食 / 向导</span></div>
+        </div>
+      </div>
+
+      <!-- Live Interactive App Preview Phone -->
+      <div class="phone-stage">
+        <div class="phone-bezel">
+          <div class="phone-screen">
+            <iframe id="promoPhoneFrame" title="云途智行 App 实时交互预览"></iframe>
+          </div>
+          <div class="phone-badge" data-pt="phoneBadge">✨ 可直接滑动交互的真机预览</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Core Capabilities -->
+  <section id="features" class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">ALL-IN-ONE TRAVEL INTELLIGENCE</div>
+        <h2>从出发前的精算，到旅途中的每一帧大片</h2>
+        <p>六大原生级模块深度联动，一站解决「去哪人不挤、住哪最方便、怎么走不堵车、跟谁一起玩、照片怎么修」五大难题。</p>
+      </div>
+
+      <div class="bento">
+        <article class="feat-card">
+          <div class="feat-ico">🌤️</div>
+          <h3>实时天气 &amp; 客流错峰平替</h3>
+          <p>同时呈现目的地实时实况与行程日天气趋势；综合铁路、航旅与景区预约热度预测饱和度，拥挤超标时自动推荐同类型人少秘境平替，并附特殊地形危险系数与物资本地售卖点。</p>
+          <div class="feat-tags"><span class="tag">行程日预测</span><span class="tag">人多智能平替</span><span class="tag">危险系数预警</span></div>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">🗺️</div>
+          <h3>四级路网复古手绘舆图</h3>
+          <p>暖色羊皮纸与古典图框质感，细绘主干道、青石板街、登山小径、广场环岛、山峰海拔与水系地标。选定下车点或住宿点自动绘制步行 10 分钟/打车 15 分钟圈，支持一键切换避堵路线。</p>
+          <div class="feat-tags"><span class="tag">复古明信片弹层</span><span class="tag">急救/公厕设施</span><span class="tag">一键避堵</span></div>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">🚄</div>
+          <h3>多城串游 &amp; 全球出发预算精算</h3>
+          <p>覆盖全国 34 个省级行政区 373 座地级市及全球五大洲枢纽城市。一次行程自由增删排序多个目的地，按穷游/舒适/轻奢三档智能对比绿皮卧铺、大巴、动车中转与国际联程花销。</p>
+          <div class="feat-tags"><span class="tag">34省按省选城</span><span class="tag">1-90天日历</span><span class="tag">三档预算拆解</span></div>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">💬</div>
+          <h3>四大独立模块即时聊天</h3>
+          <p>告别混乱消息列表，拆分为「找搭子」「住宿」「美食」「当地向导」四个专属沟通空间。同日期实名旅友智能匹配，认证民宿、餐馆与持证向导直连，内置紧急联系人与一键 SOS 求助。</p>
+          <div class="feat-tags"><span class="tag">同日期匹配搭子</span><span class="tag">四模块分栏选人</span><span class="tag">安全守护</span></div>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">📸</div>
+          <h3>旅友实拍图库 &amp; 客观避雷社区</h3>
+          <p>无滤镜真实风景实拍与分维度点评（风景 / 吃住行 / 真实避雷），支持上传原图发帖；同时内置内容安全预审与 24 小时侵权举报/商家举证申诉避风港机制。</p>
+          <div class="feat-tags"><span class="tag">避雷分类筛选</span><span class="tag">24h避风港申诉</span><span class="tag">原创实拍</span></div>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">🎨</div>
+          <h3>AI 样图一键追色修图工作室</h3>
+          <p>基于 Reinhard 感知色彩空间分布迁移算法：选择内置大师样图或上传任意喜欢的参考图，一键提取光影与色彩矩阵套用到旅行原图，搭配 9 项精修滑块、RGB 直方图与前后拖拽对比。</p>
+          <div class="feat-tags"><span class="tag">自定义样图追色</span><span class="tag">前后对比滑杆</span><span class="tag">一键发实拍区</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 5-Theme Showcase -->
+  <section id="themes" class="section section-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">FIVE SIGNATURE AESTHETICS</div>
+        <h2>5 套全模块联动皮肤，点击即可实时换装本页</h2>
+        <p>在 App 中切换皮肤时，首页、手绘地图 Canvas 配色、聊天抽屉与修图界面同步变化，兼顾白日文艺与夜间露营护眼体验。</p>
+      </div>
+
+      <div class="theme-bar" id="promoThemeBar">
+        <button class="theme-btn active" data-set-theme="vintage"><span class="dot" style="background:#f3e8d2;"></span>📜 复古羊皮手记（默认）</button>
+        <button class="theme-btn" data-set-theme="ink"><span class="dot" style="background:#2b6e5b;"></span>🎋 青绿水墨山河</button>
+        <button class="theme-btn" data-set-theme="island"><span class="dot" style="background:#1b74a8;"></span>🌊 海岛蔚蓝胶片</button>
+        <button class="theme-btn" data-set-theme="night"><span class="dot" style="background:#0c1422;"></span>🌙 暗夜星辰营地</button>
+        <button class="theme-btn" data-set-theme="cream"><span class="dot" style="background:#c56767;"></span>🍒 奶油杂志手账</button>
+      </div>
+
+      <div id="gallery" class="photo-grid">
+        <div class="photo-tile">
+          <img src="../assets/lijiang.jpg" alt="丽江古城日照金山实拍" />
+          <div class="photo-cap"><strong>丽江古城 · 玉龙晨光</strong><span>客流预警 + 沙溪古镇错峰平替</span></div>
+        </div>
+        <div class="photo-tile">
+          <img src="../assets/daocheng.jpg" alt="稻城亚丁雪山牛奶海" />
+          <div class="photo-cap"><strong>稻城亚丁 · 高原净土</strong><span>高反危险系数 8.4 + 吸氧点标注</span></div>
+        </div>
+        <div class="photo-tile">
+          <img src="../assets/zhangjiajie.jpg" alt="张家界峰林云海" />
+          <div class="photo-cap"><strong>张家界 · 峰林云海</strong><span>AI 反穿避堵路线省 52 分钟</span></div>
+        </div>
+        <div class="photo-tile">
+          <img src="../assets/dunhuang.jpg" alt="敦煌鸣沙山月牙泉落日" />
+          <div class="photo-cap"><strong>敦煌大漠 · 丝路落日</strong><span>防沙装备租售点 + 样图一键调色</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commercial Trust & Compliance -->
+  <section id="compliance" class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">TRUST · SAFETY · COMPLIANCE</div>
+        <h2>面向商业化运营的合规与安全设计</h2>
+        <p>面向 Android 与 iOS 双端应用商店高标准打造，保护旅友出行安全，尊重商家商号与知识产权。</p>
+      </div>
+
+      <div class="trust-grid">
+        <div class="trust-card">
+          <div class="trust-num">01</div>
+          <div>
+            <h3>认证商家与持证向导自主入驻</h3>
+            <p style="font-size:13.5px;color:var(--text-sec);margin-top:4px;">住宿民宿、餐饮门店与国家电子导游证持证向导通过线上提交营业执照/导游证并签署授权协议后展示直连，杜绝黑导游与虚假门店。</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-num">02</div>
+          <div>
+            <h3>UGC 避风港保护与内容安全审核</h3>
+            <p style="font-size:13.5px;color:var(--text-sec);margin-top:4px;">评论发布前自动过滤不文明与恶意造谣词汇，每条评价均配「举报 / 商家举证申诉」24 小时受理通道，平衡旅友避雷权与商家合法权益。</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-num">03</div>
+          <div>
+            <h3>最小必要权限与一键账号注销</h3>
+            <p style="font-size:13.5px;color:var(--text-sec);margin-top:4px;">支持「仅浏览公开模式」，定位/相机/相册权限按需申请；内置一键注销账号清空本地个人数据功能，完整提供《隐私政策》与《用户服务协议》。</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-num">04</div>
+          <div>
+            <h3 data-pt="trust4Title">全球 14 国语言 &amp; 开源合规素材</h3>
+            <p style="font-size:13.5px;color:var(--text-sec);margin-top:4px;" data-pt="trust4Desc">内置简/繁/英/日/韩/法/西/德/意/俄/葡/泰/越/阿 14 国语言实时切换，界面零第三方商业字库侵权，预留高德/和风天气/OTA 联盟/Supabase 标准化接口层。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download & Launch CTA -->
+  <section id="download" class="section" style="padding-top:16px;">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2>准备好开启下一段不拥堵的复古山海之旅了吗？</h2>
+        <p>现在即可直接在浏览器在线体验完整版「云途智行 App」，或通过安卓 APK / iOS 主屏幕 PWA 方式装进手机随身携带。</p>
+        <div class="cta-actions">
+          <a href="../index.html" class="btn" style="background:#fcf7ec;color:#205043;padding:12px 24px;">🚀 立即打开在线体验版</a>
+          <a href="../MOBILE_BUILD_GUIDE.md" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.38);">🤖 安卓 APK / iOS 打包指南</a>
+          <a href="../legal/privacy.html" class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);">📜 隐私政策</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 云途智行 · CloudTrip AI · 让每一次出发都从容不迫</div>
+      <div class="footer-links">
+        <a href="../index.html">在线体验 App</a>
+        <a href="../legal/privacy.html">隐私政策</a>
+        <a href="../legal/terms.html">用户服务协议</a>
+        <a href="../store-assets/ANDROID_STORE_LISTING.md">商店提审物料</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('#promoThemeBar .theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#promoThemeBar .theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.dataset.promoTheme = btn.dataset.setTheme;
+      });
+    });
+
+    // 14-Language Promotional Website Switcher (syncs with App localStorage too!)
+    const PROMO_I18N = {
+      'zh-CN': {
+        navFeat: '核心亮点', navTheme: '五套美学主题', navGallery: '实拍与修图', navComp: '商业合规与入驻', navDown: '多端下载', navTry: '🚀 在线体验 App',
+        heroRibbon: '📜 Android · iOS 跨端应用 · 支持 14 国语言 & 全国 34 省 373 城全覆盖',
+        heroH1: '一卷<em>复古舆图</em>，<br/>装下你的山海远行',
+        heroDesc: '告别攻略碎片化与旺季人挤人。云途智行将实时天气与票务客流错峰预测、四级路网复古手绘地图、全球/全国 34 省多预算出行精算、四大独立直连聊天与 AI 样图一键追色修图融于一掌之间。',
+        ctaTry: '🧭 立即在线试玩 App', ctaDown: '📱 获取安卓 / iOS 客户端',
+        st1v: '34省 373城', st1l: '国内按省全覆盖 + 全球枢纽', st2v: '5 套皮肤', st2l: '复古羊皮 / 水墨 / 暗夜星图',
+        st3v: '14 国语言', st3l: '中/英/日/韩/法/西/德/俄/泰/越/阿等', st4v: '4 大直连', st4l: '搭子 / 住宿 / 美食 / 向导',
+        trust4Title: '全球 14 国语言 & 开源合规素材',
+        trust4Desc: '内置简/繁/英/日/韩/法/西/德/意/俄/葡/泰/越/阿 14 国语言实时切换，界面零第三方商业字库侵权，预留高德/和风天气/OTA 联盟/Supabase 标准化接口层。',
+      },
+      'zh-TW': {
+        navFeat: '核心亮點', navTheme: '五套美學主題', navGallery: '實拍與修圖', navComp: '商業合規與入駐', navDown: '多端下載', navTry: '🚀 在線體驗 App',
+        heroRibbon: '📜 Android · iOS 跨端應用 · 支援 14 國語言 & 全國 34 省 373 城全覆蓋',
+        heroH1: '一卷<em>復古輿圖</em>，<br/>裝下你的山海遠行',
+        heroDesc: '告別攻略碎片化與旺季人擠人。雲途智行將即時天氣與票務客流錯峰預測、四級路網復古手繪地圖、全球/全國 34 省多預算精算、四大獨立直連聊天與 AI 樣圖追色修圖融於一掌之間。',
+        ctaTry: '🧭 立即在線試玩 App', ctaDown: '📱 獲取安卓 / iOS 客戶端',
+        st1v: '34省 373城', st1l: '國內按省全覆蓋 + 全球樞紐', st2v: '5 套皮膚', st2l: '復古羊皮 / 水墨 / 暗夜星圖',
+        st3v: '14 國語言', st3l: '中/英/日/韓/法/西/德/俄/泰/越/阿等', st4v: '4 大直連', st4l: '旅伴 / 住宿 / 美食 / 嚮導',
+        trust4Title: '全球 14 國語言 & 開源合規素材',
+        trust4Desc: '內建 14 國語言即時切換，介面零第三方商業字庫侵權，預留標準化商業 API 接口層。',
+      },
+      en: {
+        navFeat: 'Features', navTheme: '5 Themes', navGallery: 'Photos & AI', navComp: 'Compliance', navDown: 'Download', navTry: '🚀 Try Live App',
+        heroRibbon: '📜 Android & iOS Cross-Platform · 14 Global Languages · 373 China Cities + Worldwide',
+        heroH1: 'One <em>Vintage Atlas</em>,<br/>Every Horizon Planned',
+        heroDesc: 'Skip crowded peaks and scattered spreadsheets. CloudTrip AI unites live weather & crowd-bypass alerts, a 4-tier illustrated parchment map, global budget planning, 4-module direct chat, and 1-tap AI reference color grading.',
+        ctaTry: '🧭 Launch Interactive App', ctaDown: '📱 Get Android / iOS App',
+        st1v: '373+ Cities', st1l: 'All 34 China Provinces + Global Hubs', st2v: '5 Themes', st2l: 'Parchment · Ink · Night Star-Chart',
+        st3v: '14 Languages', st3l: 'ZH/EN/JA/KO/FR/ES/DE/IT/RU/PT/TH/VI/AR', st4v: '4 Chat Hubs', st4l: 'Buddies · Stays · Dining · Guides',
+        trust4Title: '14 Global Languages & Zero-Infringement Assets',
+        trust4Desc: 'Instant switching across 14 world languages with open-compliant typography and official commercial API adapter slots.',
+      },
+      ja: {
+        navFeat: '主な機能', navTheme: '5種テーマ', navGallery: '実写・AI補正', navComp: '安全性・出店', navDown: 'ダウンロード', navTry: '🚀 アプリ体験',
+        heroRibbon: '📜 Android・iOS対応 · 14言語サポート · 中国34省373都市＆世界主要都市',
+        heroH1: '一巻の<em>レトロ絵地図</em>で、<br/>山海の旅をスマートに',
+        heroDesc: '混雑回避の客流予測、4階層ロード付きレトロ手描き地図、世界対応の予算ルート設計、4モジュール別ダイレクト連絡、見本ワンタップAI色調補正をひとつに凝縮。',
+        ctaTry: '🧭 オンラインで体験する', ctaDown: '📱 Android / iOS版を入手',
+        st1v: '34省 373都市', st1l: '中国全土＋世界ハブ都市対応', st2v: '5種テーマ', st2l: '羊皮紙・水墨・星図ダーク',
+        st3v: '14言語対応', st3l: '日/中/英/韓/仏/西/独/伊/露/泰/越/阿', st4v: '4大チャット', st4l: '旅仲間・宿泊・グルメ・ガイド',
+        trust4Title: '世界14言語＆ライセンス遵守設計',
+        trust4Desc: '14言語の即時切替に対応し、商用フォント侵害ゼロ・公式APIアダプター構造を採用しています。',
+      },
+      ko: {
+        navFeat: '핵심 기능', navTheme: '5종 테마', navGallery: '실사·AI보정', navComp: '안전·입점', navDown: '다운로드', navTry: '🚀 앱 체험하기',
+        heroRibbon: '📜 Android·iOS 지원 · 14개 국어 · 중국 34성 373도시 및 글로벌 출발지',
+        heroH1: '한 폭의 <em>빈티지 지도</em>에<br/>모든 여정을 담다',
+        heroDesc: '실시간 날씨·혼잡 우회 추천, 4단계 도로망 손그림 지도, 전 세계 출발 예산 계산, 4개 모듈 직통 채팅, AI 레퍼런스 색감 보정까지 한 번에 경험하세요.',
+        ctaTry: '🧭 지금 바로 앱 체험', ctaDown: '📱 안드로이드 / iOS 받기',
+        st1v: '34성 373도시', st1l: '중국 전역 성별 분류 + 글로벌 허브', st2v: '5종 스킨', st2l: '양피지 · 수묵 · 별빛 다크',
+        st3v: '14개 국어', st3l: '한/중/영/일/불/서/독/이/러/태/베/아', st4v: '4대 직통채팅', st4l: '동행 · 숙소 · 맛집 · 가이드',
+        trust4Title: '글로벌 14개 언어 & 저작권 준수',
+        trust4Desc: '14개 언어를 즉시 전환할 수 있으며 공식 API 어댑터와 안전한 폰트 정책을 준수합니다.',
+      },
+      fr: {
+        navFeat: 'Fonctions', navTheme: '5 Thèmes', navGallery: 'Photos & IA', navComp: 'Conformité', navDown: 'Télécharger', navTry: '🚀 Essayer l’App',
+        heroRibbon: '📜 Android & iOS · 14 Langues Mondiales · 373 Villes de Chine + Monde',
+        heroH1: 'Un <em>Atlas Vintage</em><br/>pour tous vos horizons',
+        heroDesc: 'Météo et affluence en direct, carte illustrée à 4 niveaux de routes, planification multi-villes mondiale, chat en 4 modules et retouche couleur IA par image modèle.',
+        ctaTry: '🧭 Tester l’App en direct', ctaDown: '📱 Obtenir Android / iOS',
+        st1v: '373+ Villes', st1l: '34 provinces chinoises + hubs mondiaux', st2v: '5 Thèmes', st2l: 'Parchemin · Encre · Nuit Étoilée',
+        st3v: '14 Langues', st3l: 'FR/EN/ZH/JA/KO/ES/DE/IT/RU/PT/TH/VI/AR', st4v: '4 Modules Chat', st4l: 'Compagnons · Hôtels · Restos · Guides',
+        trust4Title: '14 Langues & Ressources 100% Conformes',
+        trust4Desc: 'Basculez instantanément entre 14 langues avec une architecture prête pour les API officielles.',
+      },
+      es: {
+        navFeat: 'Funciones', navTheme: '5 Temas', navGallery: 'Fotos e IA', navComp: 'Confianza', navDown: 'Descargar', navTry: '🚀 Probar App',
+        heroRibbon: '📜 Android y iOS · 14 Idiomas Globales · 373 Ciudades de China + Mundo',
+        heroH1: 'Un <em>Atlas Vintage</em><br/>para cada gran viaje',
+        heroDesc: 'Clima en vivo y alertas de multitud, mapa ilustrado de 4 niveles viales, presupuestos globales, chat en 4 módulos y retoque fotográfico IA por imagen de referencia.',
+        ctaTry: '🧭 Probar App Interactiva', ctaDown: '📱 Descargar Android / iOS',
+        st1v: '373+ Ciudades', st1l: '34 provincias chinas + hubs globales', st2v: '5 Temas', st2l: 'Pergamino · Tinta · Noche Estelar',
+        st3v: '14 Idiomas', st3l: 'ES/EN/ZH/JA/KO/FR/DE/IT/RU/PT/TH/VI/AR', st4v: '4 Módulos Chat', st4l: 'Compañeros · Hoteles · Comida · Guías',
+        trust4Title: '14 Idiomas Globales y Cumplimiento Total',
+        trust4Desc: 'Cambio instantáneo entre 14 idiomas con fuentes seguras y capa lista para APIs oficiales.',
+      },
+      de: {
+        navFeat: 'Funktionen', navTheme: '5 Designs', navGallery: 'Fotos & KI', navComp: 'Sicherheit', navDown: 'Download', navTry: '🚀 Live-App',
+        heroRibbon: '📜 Android & iOS · 14 Weltsprachen · 373 Städte in China + Weltweit',
+        heroH1: 'Ein <em>Vintage-Atlas</em><br/>für jede Traumreise',
+        heroDesc: 'Live-Wetter & Andrang-Prognose, handgezeichnete 4-Stufen-Straßenkarte, globale Budgetplanung, 4-Modul-Direktchat und 1-Klick-KI-Farbstudio.',
+        ctaTry: '🧭 App jetzt live testen', ctaDown: '📱 Android / iOS erhalten',
+        st1v: '373+ Städte', st1l: 'Alle 34 Provinzen + globale Hubs', st2v: '5 Designs', st2l: 'Pergament · Tusche · Sternenkarte',
+        st3v: '14 Sprachen', st3l: 'DE/EN/ZH/JA/KO/FR/ES/IT/RU/PT/TH/VI/AR', st4v: '4 Chat-Module', st4l: 'Partner · Hotels · Essen · Guides',
+        trust4Title: '14 Weltsprachen & Rechtssichere Architektur',
+        trust4Desc: 'Sofortiger Sprachwechsel in 14 Sprachen mit lizenzfreien Assets und offizieller API-Schnittstelle.',
+      },
+      it: {
+        navFeat: 'Funzioni', navTheme: '5 Temi', navGallery: 'Foto & IA', navComp: 'Sicurezza', navDown: 'Scarica', navTry: '🚀 Prova l’App',
+        heroRibbon: '📜 Android & iOS · 14 Lingue · 373 Città Cinesi + Mondo',
+        heroH1: 'Un <em>Atlante Vintage</em><br/>per ogni tuo orizzonte',
+        heroDesc: 'Meteo live e previsioni affluenza, mappa illustrata a 4 livelli stradali, budget globali, chat in 4 moduli e fotoritocco IA da immagine modello.',
+        ctaTry: '🧭 Prova l’App Live', ctaDown: '📱 Scarica Android / iOS',
+        st1v: '373+ Città', st1l: '34 province cinesi + hub globali', st2v: '5 Temi', st2l: 'Pergamena · Inchiostro · Notte Stellata',
+        st3v: '14 Lingue', st3l: 'IT/EN/ZH/JA/KO/FR/ES/DE/RU/PT/TH/VI/AR', st4v: '4 Moduli Chat', st4l: 'Compagni · Hotel · Cibo · Guide',
+        trust4Title: '14 Lingue Globali e Piena Conformità',
+        trust4Desc: 'Cambio immediato tra 14 lingue con asset sicuri e connettori pronti per API ufficiali.',
+      },
+      ru: {
+        navFeat: 'Функции', navTheme: '5 Тем', navGallery: 'Фото и ИИ', navComp: 'Безопасность', navDown: 'Скачать', navTry: '🚀 Открыть App',
+        heroRibbon: '📜 Android и iOS · 14 языков · 373 города Китая и весь мир',
+        heroH1: 'Один <em>Винтажный Атлас</em><br/>для всех ваших дорог',
+        heroDesc: 'Погода и прогноз толпы, винтажная карта с 4 уровнями дорог, глобальный расчёт бюджета, 4 модуля прямого чата и ИИ-цветокоррекция по образцу.',
+        ctaTry: '🧭 Попробовать онлайн', ctaDown: '📱 Получить Android / iOS',
+        st1v: '373+ городов', st1l: '34 провинции Китая + мировые хабы', st2v: '5 тем', st2l: 'Пергамент · Тушь · Звёздная ночь',
+        st3v: '14 языков', st3l: 'RU/EN/ZH/JA/KO/FR/ES/DE/IT/PT/TH/VI/AR', st4v: '4 модуля чата', st4l: 'Попутчики · Жильё · Еда · Гиды',
+        trust4Title: '14 языков и полное соответствие правилам Store',
+        trust4Desc: 'Мгновенное переключение между 14 языками и готовый слой официальных API.',
+      },
+      pt: {
+        navFeat: 'Recursos', navTheme: '5 Temas', navGallery: 'Fotos & IA', navComp: 'Confiança', navDown: 'Baixar', navTry: '🚀 Testar App',
+        heroRibbon: '📜 Android & iOS · 14 Idiomas Globais · 373 Cidades da China + Mundo',
+        heroH1: 'Um <em>Atlas Vintage</em><br/>para cada grande viagem',
+        heroDesc: 'Clima ao vivo e previsão de lotação, mapa ilustrado com 4 níveis viários, orçamento global, chat em 4 módulos e estúdio IA de cor por referência.',
+        ctaTry: '🧭 Abrir App Interativo', ctaDown: '📱 Baixar Android / iOS',
+        st1v: '373+ Cidades', st1l: '34 províncias chinesas + hubs globais', st2v: '5 Temas', st2l: 'Pergaminho · Tinta · Noite Estrelada',
+        st3v: '14 Idiomas', st3l: 'PT/EN/ZH/JA/KO/FR/ES/DE/IT/RU/TH/VI/AR', st4v: '4 Módulos Chat', st4l: 'Parceiros · Hotéis · Comida · Guias',
+        trust4Title: '14 Idiomas Globais e Conformidade Total',
+        trust4Desc: 'Troca instantânea entre 14 idiomas com arquitetura pronta para APIs oficiais.',
+      },
+      th: {
+        navFeat: 'ฟีเจอร์เด่น', navTheme: '5 ธีมสวย', navGallery: 'ภาพจริง & AI', navComp: 'ความปลอดภัย', navDown: 'ดาวน์โหลด', navTry: '🚀 ทดลองใช้แอป',
+        heroRibbon: '📜 Android & iOS · รองรับ 14 ภาษา · 373 เมืองทั่วจีนและทั่วโลก',
+        heroH1: '<em>แผนที่วินเทจ</em>หนึ่งผืน<br/>ครบทุกเส้นทางในฝัน',
+        heroDesc: 'พยากรณ์อากาศและคนแออัด แผนที่วาดมือถนน 4 ระดับ คำนวณงบจากทั่วโลก แชทแยก 4 หมวด และแต่งสีภาพตามต้นแบบด้วย AI ในแอปเดียว',
+        ctaTry: '🧭 เปิดทดลองใช้งานทันที', ctaDown: '📱 รับแอป Android / iOS',
+        st1v: '373+ เมือง', st1l: 'ครบ 34 มณฑลจีน + เมืองหลักทั่วโลก', st2v: '5 ธีม', st2l: 'วินเทจ · พู่กันจีน · ดาวกลางคืน',
+        st3v: '14 ภาษา', st3l: 'TH/ZH/EN/JA/KO/FR/ES/DE/IT/RU/PT/VI/AR', st4v: '4 หมวดแชท', st4l: 'เพื่อนเที่ยว · ที่พัก · อาหาร · ไกด์',
+        trust4Title: 'รองรับ 14 ภาษาและมาตรฐานความปลอดภัย',
+        trust4Desc: 'สลับได้ทันที 14 ภาษา พร้อมโครงสร้างเชื่อมต่อ API อย่างถูกกฎหมาย',
+      },
+      vi: {
+        navFeat: 'Tính năng', navTheme: '5 Chủ đề', navGallery: 'Ảnh & AI', navComp: 'An toàn', navDown: 'Tải về', navTry: '🚀 Dùng thử App',
+        heroRibbon: '📜 Android & iOS · 14 Ngôn ngữ · 373 Thành phố TQ & Toàn cầu',
+        heroH1: 'Một <em>Bản đồ Cổ điển</em><br/>cho mọi hành trình mơ ước',
+        heroDesc: 'Thời tiết & dự báo đông khách, bản đồ vẽ tay 4 cấp đường, tính ngân sách toàn cầu, chat 4 phân hệ trực tiếp và chỉnh màu ảnh AI theo ảnh mẫu.',
+        ctaTry: '🧭 Trải nghiệm App ngay', ctaDown: '📱 Tải bản Android / iOS',
+        st1v: '373+ Thành phố', st1l: 'Đủ 34 tỉnh thành TQ + toàn cầu', st2v: '5 Chủ đề', st2l: 'Giấy cổ · Thủy mặc · Đêm sao',
+        st3v: '14 Ngôn ngữ', st3l: 'VI/ZH/EN/JA/KO/FR/ES/DE/IT/RU/PT/TH/AR', st4v: '4 Kênh Chat', st4l: 'Bạn đồng hành · Lưu trú · Ẩm thực · HDV',
+        trust4Title: '14 Ngôn ngữ & Kiến trúc Chuẩn Thương mại',
+        trust4Desc: 'Chuyển đổi tức thì 14 ngôn ngữ, sẵn sàng kết nối các API chính thức.',
+      },
+      ar: {
+        navFeat: 'المزايا', navTheme: '5 سمات', navGallery: 'الصور و AI', navComp: 'الأمان', navDown: 'تحميل', navTry: '🚀 جرب التطبيق',
+        heroRibbon: '📜 أندرويد و iOS · دعم 14 لغة عالمية · 373 مدينة صينية + العالم',
+        heroH1: '<em>أطلس فينتاج</em> واحد<br/>لكل رحلاتك حول العالم',
+        heroDesc: 'طقس مباشر وتوقع الازدحام، خريطة مرسومة بـ4 مستويات طرق، ميزانية سفر عالمية، دردشة في 4 أقسام، وتعديل ألوان الصور بالذكاء الاصطناعي بضغطة واحدة.',
+        ctaTry: '🧭 جرب التطبيق التفاعلي الآن', ctaDown: '📱 احصل على Android / iOS',
+        st1v: '373+ مدينة', st1l: '34 مقاطعة صينية + مدن العالم', st2v: '5 سمات', st2l: 'ورق عتيق · حبر · سماء ليلية',
+        st3v: '14 لغة', st3l: 'AR/ZH/EN/JA/KO/FR/ES/DE/IT/RU/PT/TH/VI', st4v: '4 أقسام دردشة', st4l: 'رفاق · فنادق · مطاعم · مرشدون',
+        trust4Title: '14 لغة عالمية ومعايير متاجر التطبيقات',
+        trust4Desc: 'تبديل فوري بين 14 لغة عالمية مع بنية جاهزة لواجهات API الرسمية.',
+      },
+    };
+
+    const PROMO_EXTRA_LABELS = {
+      'zh-CN': { brandTag: '复古手绘舆图 · 智能旅游规划 App', phoneBadge: '✨ 可直接滑动交互的真机预览' },
+      'zh-TW': { brandTag: '復古手繪輿圖 · 智能旅遊規劃 App', phoneBadge: '✨ 可直接滑動互動的真機預覽' },
+      en: { brandTag: 'Vintage Illustrated Atlas & AI Travel App', phoneBadge: '✨ Live Interactive Mobile Preview' },
+      ja: { brandTag: 'レトロ手描き地図 · AI旅行プランナー', phoneBadge: '✨ そのまま操作できるライブ実機プレビュー' },
+      ko: { brandTag: '빈티지 손그림 지도 · AI 여행 플래너', phoneBadge: '✨ 직접 조작 가능한 실시간 모바일 미리보기' },
+      fr: { brandTag: 'Atlas Illustré Vintage & App Voyage IA', phoneBadge: '✨ Aperçu mobile interactif en direct' },
+      es: { brandTag: 'Atlas Ilustrado Vintage · App de Viajes IA', phoneBadge: '✨ Vista previa móvil interactiva en vivo' },
+      de: { brandTag: 'Vintage-Kartenatlas & KI-Reise-App', phoneBadge: '✨ Interaktive Live-App-Vorschau' },
+      it: { brandTag: 'Atlante Illustrato Vintage & App Viaggi IA', phoneBadge: '✨ Anteprima mobile interattiva dal vivo' },
+      ru: { brandTag: 'Винтажный атлас и ИИ-планировщик путешествий', phoneBadge: '✨ Интерактивный предпросмотр приложения' },
+      pt: { brandTag: 'Atlas Ilustrado Vintage & App de Viagem IA', phoneBadge: '✨ Prévia interativa do app ao vivo' },
+      th: { brandTag: 'แผนที่วาดมือวินเทจ · แอปวางแผนเที่ยว AI', phoneBadge: '✨ พรีวิวแอปโต้ตอบได้แบบเรียลไทม์' },
+      vi: { brandTag: 'Bản đồ vẽ tay cổ điển · App du lịch AI', phoneBadge: '✨ Bản xem trước ứng dụng tương tác trực tiếp' },
+      ar: { brandTag: 'أطلس فينتاج مرسوم وتطبيق السفر بالذكاء الاصطناعي', phoneBadge: '✨ معاينة تفاعلية مباشرة للتطبيق' },
+    };
+
+    const langSel = document.getElementById('promoLangSelect');
+    const phoneFrame = document.getElementById('promoPhoneFrame');
+    function applyPromoLang(code) {
+      const pack = Object.assign({}, PROMO_I18N[code] || PROMO_I18N['zh-CN'], PROMO_EXTRA_LABELS[code] || PROMO_EXTRA_LABELS.en);
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-pt]').forEach((el) => {
+        if (pack[el.dataset.pt]) el.textContent = pack[el.dataset.pt];
+      });
+      const h1 = document.getElementById('promoHeroH1');
+      if (h1 && pack.heroH1) h1.innerHTML = pack.heroH1;
+      localStorage.setItem('ct_lang', code);
+      if (phoneFrame) {
+        const targetSrc = '../index.html?lang=' + encodeURIComponent(code);
+        if (phoneFrame.getAttribute('src') !== targetSrc) {
+          phoneFrame.src = targetSrc;
+        }
+      }
+    }
+    const savedLang = localStorage.getItem('ct_lang');
+    const initLang = (savedLang && PROMO_I18N[savedLang]) ? savedLang : 'zh-CN';
+    langSel.value = initLang;
+    applyPromoLang(initLang);
+    langSel.addEventListener('change', (e) => applyPromoLang(e.target.value));
+  </script>
+</body>
+</html>
