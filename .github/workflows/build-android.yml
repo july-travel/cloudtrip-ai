@@ -58,10 +58,10 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Apply App Launcher Icon (512x512 -> mipmap)
+      - name: Apply App Launcher Icon (512x512 -> density mipmap folders only)
         run: |
           if [ -f "store-assets/icon-512.png" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
+            for dir in android/app/src/main/res/mipmap-*dpi; do
               if [ -d "$dir" ]; then
                 cp store-assets/icon-512.png "$dir/ic_launcher.png"
                 cp store-assets/icon-512.png "$dir/ic_launcher_round.png"
